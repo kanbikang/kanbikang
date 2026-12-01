@@ -86,8 +86,9 @@ def cmd_fetch(args):
         if blocked:
             v["status"] = "not_attempted"
             continue
-        r = subprocess.run([sys.executable, tx, v["video_id"], "--out", tdir,
-                            "--title", v["title"], "--channel", v["channel"]],
+        # "--" before the ID: YouTube IDs can start with "-", which argparse would read as an option
+        r = subprocess.run([sys.executable, tx, "--out", tdir,
+                            "--title", v["title"], "--channel", v["channel"], "--", v["video_id"]],
                            capture_output=True, text=True, timeout=600)
         st_path = os.path.join(tdir, f"{v['video_id']}.status.json")
         st = json.load(open(st_path)) if os.path.exists(st_path) else {"ok": False, "reason": "error"}
